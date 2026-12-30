@@ -8,6 +8,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "turbo": "^2.11.18"
   },
   "engines": {
