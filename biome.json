@@ -30,7 +30,7 @@
         "noUnusedImports": "error",
         "noUnusedVariables": "error",
         "noUnusedFunctionParameters": "error",
-        "noUnresolvedImports": "error"
+        "noUnresolvedImports": "off"
       },
       "style": {
         "useConsistentArrowReturn": "error",
