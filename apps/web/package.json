@@ -1,17 +1,17 @@
 {
-	"name": "web",
-	"private": true,
-	"version": "0.0.0",
-	"type": "module",
-	"scripts": {
-		"dev": "vite --clearScreen false",
-		"build": "tsc && vite build",
-		"preview": "vite preview",
-		"lint": "biome check"
-	},
-	"devDependencies": {
-		"@repo/typescript-config": "workspace:*",
-		"typescript": "7.1.2",
-		"vite": "8.2.2"
-	}
+  "name": "web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --clearScreen false",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "biome check"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "typescript": "7.1.2",
+    "vite": "8.2.2"
+  }
 }
