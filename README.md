@@ -1,71 +1,9 @@
 # ДЗ 6. Приложение на React и NestJS с AI-ассистентом
 
-## Тема
-
-Коллекция книг.
-
-- Тема коллекции: книги
-- Сущность и поля: интерфейс `IBook` в `apps/api/src/modules/book/interfaces/book.interfaces.ts` и класс `Book` в `apps/api/src/modules/book/entities/book.entity.ts` с полями `id`, `name`, `createAt`, `updateAt`. Конструктор `Book` принимает `id` и `name`; `createAt` и `updateAt` ставятся при создании. Метод `updateUpdateAt()` обновляет `updateAt`
-- Пути клиента: `_заполнить, после появления proxy и fetch_`
-- Пути NestJS: `POST /book`, `GET /book`, `GET /book/:id`
-- JSON запроса POST: `{ "name": "строка" }`. Поле `name` обязательно: строка, минимум 1 символ, максимум 255 (`CreateBookDto`)
-- JSON ответов GET и POST: сервис пока возвращает строки-заглушки, объекта книги в ответах нет
-
-По заданию данные должны храниться в памяти NestJS. База данных, авторизация, деплой и внешние API не требуются. Сейчас в `apps/api` есть `BookRepository` с приватным массивом `Book[]`. `BookService` пока не вызывает репозиторий: HTTP-методы сервиса возвращают строки-заглушки.
-
-В `docs/mockups/` лежат макеты интерфейса с примером коллекции книг. Это не рабочее приложение и не заменяет обязательные скриншоты.
-
-## Текущее состояние проекта
-
-Сейчас в репозитории есть каркас монорепозитория и две части приложения:
-
-- pnpm workspaces: пакеты в `apps/*` и `packages/*`
-- Turborepo: общие команды `dev`, `build`, `lint`
-- Biome: линт и форматирование
-- `apps/web`: React 19 + Vite + TypeScript. Точка входа — `apps/web/src/app/index.tsx`. Компонент `App` показывает `Hello World`
-- `apps/api`: NestJS 11. Есть `main.ts` с глобальным `ValidationPipe`, `CoreModule` с `ConfigModule` и `BookModule`. Контроллер `BookController` объявлен на пути `book`. Сервис `BookService` пока возвращает строки-заглушки. Интерфейс книги лежит в `apps/api/src/modules/book/interfaces/book.interfaces.ts`. Класс `Book` в `apps/api/src/modules/book/entities/book.entity.ts` реализует `IBook`. `BookRepository` хранит записи в памяти. `CreateBookDto` принимает только `name`
-- Vite слушает порт `3000`, NestJS — порт `3001`. Proxy `/api` в `apps/web/vite.config.ts` пока нет
-- Обязательных скриншотов `docs/screenshots/react.png`, `nest.png` и `app.png` пока нет
-
-React-форма, список, загрузка GET, POST и состояния пустого списка / ошибки ещё не реализованы.
-
 ## Требования к окружению
 
 - Node.js `>=24.20.0`
 - pnpm `11.24.0`
-
-Для NestJS порт задаётся переменной `PORT`. Образец: `apps/api/.env.example` со значением `PORT=3001`. Если `PORT` не задан, `apps/api/src/main.ts` тоже слушает `3001`.
-
-## Структура проекта
-
-```text
-homework-6/
-  apps/
-    web/                          # React-клиент на Vite
-      index.html
-      package.json
-      vite.config.ts              # порт 3000, proxy пока нет
-      src/app/index.tsx           # точка входа React
-      src/app/app.tsx             # сейчас Hello World
-      src/app/styles/
-    api/                          # NestJS-каркас и модуль книг
-      package.json
-      .env.example                # PORT=3001
-      src/main.ts                 # listen PORT ?? 3001, глобальный ValidationPipe
-      src/core/core.module.ts     # ConfigModule и BookModule
-      src/modules/book/           # модуль, контроллер, сервис, repository, DTO, entity Book, интерфейс IBook
-      src/shared/                 # пусто, есть .gitkeep
-  packages/
-    typescript-config/            # общие tsconfig
-  docs/
-    mockups/                      # макеты UI, не сдаточные скриншоты
-    screenshots/                  # добавить перед сдачей: react.png, nest.png, app.png
-  package.json
-  pnpm-workspace.yaml
-  turbo.json
-  biome.json
-  README.md
-```
 
 ## Установка и запуск
 
@@ -83,52 +21,137 @@ pnpm dev
 
 Клиент и API должны работать одновременно.
 
-Отдельный запуск:
-
-```bash
-pnpm --filter web dev
-pnpm --filter api dev
-```
-
-Сборка и линт:
-
-```bash
-pnpm build
-pnpm lint
-```
-
-Для NestJS при необходимости скопируйте окружение:
+Для NestJS при необходимости скопируйте окружение (не обязательно - есть default значения)
 
 ```bash
 cp apps/api/.env.example apps/api/.env
 ```
 
-## Адреса клиента и API
 
-По текущей конфигурации:
+## Тема - коллекция книг
 
-- Клиент: `http://localhost:3000`
-- NestJS напрямую: `http://localhost:3001`
-- Маршруты NestJS: `http://localhost:3001/book` (`POST`, `GET`), `http://localhost:3001/book/:id` (`GET`)
+### Сущность
 
-Клиент пока не делает `fetch`, а proxy `/api` в `apps/web/vite.config.ts` нет. Адреса вида `/api/book` ещё не заданы.
+1) `IBook` — интерфейс книги
 
-После добавления proxy адреса в React и README должны совпасть с `vite.config.ts` и `PORT` NestJS. Если клиент будет ходить на `/api/...`, proxy должен направлять запрос на `http://localhost:3001`.
+Файл: `apps/api/src/modules/book/interfaces/book.interfaces.ts`
 
-## Память NestJS
+Поля: `id`, `name`, `createAt`, `updateAt`
 
-По заданию записи должны храниться в процессе NestJS. Обновление страницы при работающем сервере запись не стирает. Перезапуск NestJS очищает массив в памяти.
+```ts
+export interface IBook {
+  id: number;
+  name: string;
+  createAt: Date;
+  updateAt: Date;
+}
+```
 
-Записи хранятся в `BookRepository`: приватное свойство `books` типа `Book[]`. Обновление страницы при работающем сервере массив не очищает. Перезапуск NestJS очищает этот массив в памяти. `BookService` пока репозиторий не использует и возвращает строки-заглушки.
+2) `Book` — сущность книги
+
+Файл: `apps/api/src/modules/book/entities/book.entity.ts`
+
+Класс `Book` реализует `IBook`. Конструктор принимает `name`. Поля `createAt` и `updateAt` ставятся при создании. Поле `id` ставит `BookRepository`. Метод `updateUpdateAt()` обновляет `updateAt`.
+
+Пример записи:
+
+```json
+{
+  "id": 1,
+  "name": "Dune",
+  "createAt": "2027-01-02T19:14:44.887Z",
+  "updateAt": "2027-01-02T19:14:44.887Z"
+}
+```
+
+### Пути клиента
+
+### Пути NestJS
+
+1) `POST /book` — создать книгу
+
+JSON пример запроса:
+
+```json
+{
+  "name": "Dune"
+}
+```
+
+JSON пример ответа:
+
+```json
+{
+  "id": 1,
+  "name": "Dune",
+  "createAt": "2027-01-02T19:14:44.887Z",
+  "updateAt": "2027-01-02T19:14:44.887Z"
+}
+```
+
+2) `GET /book` — список книг
+
+JSON пример ответа:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Dune",
+    "createAt": "2027-01-02T19:14:44.887Z",
+    "updateAt": "2027-01-02T19:14:44.887Z"
+  }
+]
+```
+
+3) `GET /book/:id` — книга по id
+
+JSON пример ответа:
+
+```json
+{
+  "id": 1,
+  "name": "Dune",
+  "createAt": "2027-01-02T19:14:44.887Z",
+  "updateAt": "2027-01-02T19:14:44.887Z"
+}
+```
+
+- JSON запроса POST: поле `name` обязательно: строка, минимум 1 символ, максимум 255 (`CreateBookDto`)
+
+```json
+{
+  "name": "строка"
+}
+```
+
+- JSON ответов GET и POST: `GET /book` возвращает массив книг
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Dune",
+    "createAt": "2027-01-02T19:14:44.887Z",
+    "updateAt": "2027-01-02T19:14:44.887Z"
+  }
+]
+```
+
+`GET /book/:id` и `POST /book` возвращают объект книги
+
+```json
+{
+  "id": 1,
+  "name": "Dune",
+  "createAt": "2027-01-02T19:14:44.887Z",
+  "updateAt": "2027-01-02T19:14:44.887Z"
+}
+```
+
+По заданию данные должны храниться в памяти NestJS. База данных, авторизация, деплой и внешние API не требуются. `BookService` вызывает `BookRepository`, записи лежат в приватном массиве `Book[]`.
 
 ## Работа с AI-ассистентом
-
-- Тема и коллекция; пути GET/POST и JSON: коллекция книг; поля `IBook` и `Book`: `id`, `name`, `createAt`, `updateAt`; NestJS-пути `/book`; JSON POST: `{ "name": "строка" }`; ответы GET и POST пока строки-заглушки.
-- Источник каркаса: репозиторий начат с пустого README. Дальше в нём собраны pnpm workspaces, Turborepo, Biome, React + Vite в `apps/web` и каркас NestJS в `apps/api`.
-
-Вклад AI для React-формы и списка в README пока не зафиксирован. Для NestJS зафиксированы четыре промпта: интерфейс книги, сущность книги, repository и CreateBookDto.
-
-Одна строка = один промпт, один ассистент, фактические изменения этого промпта и проверка по нему. Колонка «Часть» общая для всех строк этой части.
 
 | Часть | Ассистент | Требования | Фактические изменения | Проверка |
 |---|---|---|---|---|
@@ -137,14 +160,15 @@ cp apps/api/.env.example apps/api/.env
 |  | Cursor | тебе необходимо реализовать entity/book<br><br>1) сущность должно имплементировать интерфейс book;<br>2) конструктор должен принимать id и name, createAt и updateAt должны создаваться при вызове конструктора;<br>3) необходим публичный метод для того чтобы обновлять updateAt | `apps/api/src/modules/book/entities/book.entity.ts`: класс `Book` реализует `IBook`; конструктор принимает `id` и `name`, даты ставятся при создании; метод `updateUpdateAt()` обновляет `updateAt` | код принят; `pnpm --filter api lint` завершился без ошибок; сценарий GET/POST в этом шаге не проверялся |
 |  | Cursor | @homework-readme<br><br>требования:<br><br>1) необходимо реализовать class repository используя паттер;<br>2) в данном классе должны быть реализованы методы для создания записи, возвращение одной записи по id (findById) и метод который возращает все записи;<br>3) записи храняться в памяти, то есть в классе необходимо добавить приватное свойство для book-entity которая будет хранить массив записией | `apps/api/src/modules/book/repository/book.repository.ts`: принят `BookRepository` с массивом `books`, методами `create`, `findById` и `findAll`. `apps/api/src/modules/book/book.module.ts`: `BookRepository` добавлен в providers | код принят; `pnpm --filter api lint` и `pnpm --filter api build` завершились без ошибок; сценарий GET/POST в этом шаге не проверялся |
 |  | Cursor | необходимо добавить обновить dto create-book<br><br>требования:<br>1) используй class-validator и согласно entity book реализуй обязательные поля которые необходимы будут для запроса create<br>2) у нас будет один post запрос который будет отправлять только name<br>3) валидация min 1 символ должен быть в строке, само поле строка, максимальная длина строки 255 символов | `apps/api/src/modules/book/dto/create-book.dto.ts`: в `CreateBookDto` добавлено обязательное поле `name` с `@IsString()`, `@MinLength(1)` и `@MaxLength(255)` | `class-validator`: `{ name: 'Dune' }` и строка из 255 символов прошли; пустая строка, отсутствие `name`, число и строка из 256 символов отклонены. `pnpm --filter api lint` и `pnpm --filter api build` завершились без ошибок. HTTP POST в этом шаге не проверялся |
+|  | Cursor | @homework-readme<br><br>необходимо реалзовать методы book.service.ts<br><br>требования:<br><br>1) должны быть реализованы три метода: create, findById, findAll<br>2) сервис должен использовать book.repository через private readonly и спользовать методы для репозитория<br>3) метод findById должен выбрасывать исключение если не нашлась книга, используй специльный NotFound исключения из nestjs для того чтобы был необходимый статус (точное название я не помню - проверь) | `apps/api/src/modules/book/service/book.service.ts`: `BookService` получил `private readonly bookRepository` и методы `create`, `findAll`, `findById`; при отсутствии книги бросается `NotFoundException`. `apps/api/src/modules/book/controller/book.controller.ts`: `GET /book/:id` вызывает `findById` | `GET /book` вернул `200` и `[]`; `POST /book` с `{ "name": "Dune" }` вернул `201` и книгу `id: 1`; повторный `GET /book` вернул эту книгу; `GET /book/1` вернул `200`; `GET /book/999` вернул `404`. `pnpm --filter api lint` и `pnpm --filter api build` завершились без ошибок. React-экраны в этом шаге не проверялись |
 
 ### Проверки приложения
 
-Базовые сценарии пока нельзя проверить: клиент не запрашивает список, сервер не отдаёт коллекцию.
+Клиент пока не запрашивает список: `App` показывает `Hello World`, формы и экранов загрузки нет. NestJS-маршруты `/book` проверялись через curl.
 
-- GET: загрузка, пустое состояние и заполненный список; фактический результат: не проверялось, потому что GET коллекции и экраны загрузки ещё не реализованы
-- POST через форму: ответ сервера и запись в списке без перезагрузки; фактический результат: не проверялось, формы и POST пока нет
-- Обновление страницы при работающем NestJS: повторный GET и та же запись в списке; фактический результат: не проверялось, сохранение записей ещё не реализовано
+- GET: загрузка, пустое состояние и заполненный список; фактический результат: React-экраны не проверялись. NestJS `GET /book` вернул `200` и `[]`; после `POST` повторный `GET /book` вернул книгу `Dune`
+- POST через форму: ответ сервера и запись в списке без перезагрузки; фактический результат: форма не проверялась, формы ещё нет. Прямой `POST /book` с `{ "name": "Dune" }` вернул `201` и `{ "id": 1, "name": "Dune", "createAt": "2027-01-02T19:03:07.730Z", "updateAt": "2027-01-02T19:03:07.730Z" }`
+- Обновление страницы при работающем NestJS: повторный GET и та же запись в списке; фактический результат: обновление страницы в браузере не проверялось. При работающем NestJS повторный `GET /book` вернул ту же книгу `id: 1`
 - Выполненные дополнения: пока нет
 
 Если делаете дополнения, распишите только выбранные пункты:
@@ -153,10 +177,10 @@ cp apps/api/.env.example apps/api/.env
 
 - Форма на `''`: `_заполнить_`
 - Форма на `' '`: `_заполнить_`
-- Прямой POST с пустой строкой, статус: `_заполнить_`
+- Прямой POST с пустой строкой, статус: `POST /book` с `{ "name": "" }` вернул `400` и `name must be longer than or equal to 1 characters`
 - Прямой POST с пробелами, статус: `_заполнить_`
-- Список после этих запросов: `_заполнить_`
-- Файл и изменение: `_заполнить_`
+- Список после этих запросов: после пустого POST `GET /book` вернул ту же одну книгу `Dune`
+- Файл и изменение: `apps/api/src/modules/book/dto/create-book.dto.ts`: `@MinLength(1)` на поле `name`
 
 #### Недоступность и восстановление сервера
 
