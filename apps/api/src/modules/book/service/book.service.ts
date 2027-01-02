@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { CreateBookDto } from '@/modules/book/dto/create-book.dto';
-import { UpdateBookDto } from '@/modules/book/dto/update-book.dto';
 
 @Injectable()
 export class BookService {
@@ -15,13 +14,5 @@ export class BookService {
 
   findOne(id: number) {
     return `This action returns a #${id} book`;
-  }
-
-  update(id: number, _updateBookDto: UpdateBookDto) {
-    return `This action updates a #${id} book`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} book`;
   }
 }
