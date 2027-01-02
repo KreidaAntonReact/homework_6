@@ -6,8 +6,7 @@ export class Book implements IBook {
   createAt: Date;
   updateAt: Date;
 
-  constructor(id: number, name: string) {
-    this.id = id;
+  constructor(name: string) {
     this.name = name;
 
     const now = new Date();
@@ -15,7 +14,7 @@ export class Book implements IBook {
     this.updateAt = now;
   }
 
-  public updateUpdateAt(): void {
+  updateUpdateAt(): void {
     this.updateAt = new Date();
   }
 }
