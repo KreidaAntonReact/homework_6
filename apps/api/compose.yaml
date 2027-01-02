@@ -1,0 +1,25 @@
+services:
+  db:
+    container_name: db
+    image: postgres:17
+    ports:
+      - ${POSTGRES_PORT}:${POSTGRES_PORT}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    restart: always
+    networks:
+      - homework-network
+    volumes:
+      - db-homework:/var/lib/postgresql/data
+
+networks:
+  homework-network:
+    driver: bridge
+  default:
+    external: true
+    name: homework-network
+
+volumes:
+  db-homework:
