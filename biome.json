@@ -59,6 +59,9 @@
       "semicolons": "always",
       "arrowParentheses": "always",
       "trailingCommas": "all"
+    },
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
     }
   },
   "assist": {
