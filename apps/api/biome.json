@@ -13,6 +13,9 @@
       "style": {
         "useImportType": "off",
         "useExportType": "off"
+      },
+      "correctness": {
+        "useHookAtTopLevel": "off"
       }
     }
   }
